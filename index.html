@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rumesh & Udeshi - Wedding Invitation</title>
+    
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Great+Vibes&family=Lato:ital,wght@0,300;0,400;0,700;1,300&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+
+    <style>
+        .font-hero { font-family: 'Playfair Display', serif; }
+        .font-script { font-family: 'Great Vibes', cursive; }
+        .font-body { font-family: 'Lato', sans-serif; }
+        .font-cinzel { font-family: 'Cinzel', serif; }
+        
+        @keyframes grow-vine {
+            from { stroke-dashoffset: 1000; }
+            to { stroke-dashoffset: 0; }
+        }
+        
+        .animate-vine {
+            stroke-dasharray: 1000;
+            stroke-dashoffset: 1000;
+            animation: grow-vine 4s ease-out forwards;
+        }
+
+        .fade-in-up {
+            animation: fadeInUp 1.5s ease-out forwards;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-bounce-slow {
+            animation: bounce 3s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(-5%); animation-timing-function: cubic-bezier(0.8, 0, 1, 1); }
+            50% { transform: translateY(0); animation-timing-function: cubic-bezier(0, 0, 0.2, 1); }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        /* --- CONFIGURATION --- */
+        const MUSIC_URL = "https://ia800504.us.archive.org/11/items/ErikSatieGymnopedieNo1/ErikSatieGymnopedieNo1.mp3";
+        const RSVP_PHONE = "353834120175"; 
+        const GOOGLE_MAPS_LINK = "https://www.google.com/maps/search/?api=1&query=Sirimali+Grand+Neridian+Hotel+Ranmuthugala+Negombo+Road+Narammala";
+
+        /* --- ICON COMPONENTS (Lucide wrapper) --- */
+        const Icon = ({ name, size = 24, ...props }) => {
+            const iconRef = useRef(null);
+            useEffect(() => {
+                if (window.lucide) {
+                    window.lucide.createIcons();
+                }
+            }, [name]);
+            return <i data-lucide={name} style={{ width: size, height: size }} {...props}></i>;
+        };
+
+        const VineDecoration = ({ className }) => (
+            <svg viewBox="0 0 100 100" className={className} fill="none" stroke="currentColor" strokeWidth="1">
+                <path d="M0 100 Q 20 50 60 40 T 100 0" />
+                <path d="M30 70 Q 50 60 50 40" />
+                <path d="M45 55 Q 65 50 70 30" />
+                <circle cx="50" cy="40" r="1.5" fill="currentColor" />
+                <circle cx="70" cy="30" r="1.5" fill="currentColor" />
+            </svg>
+        );
+
+        const LeafIcon = ({ className }) => (
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+                <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+            </svg>
+        );
+
+        const CountdownTimer = ({ targetDate }) => {
+            const calculateTimeLeft = () => {
+                const difference = +new Date(targetDate) - +new Date();
+                let timeLeft = { days: 0, hours: 0, minutes: 0, seconds: 0 };
+                if (difference > 0) {
+                    timeLeft = {
+                        days: Math.floor(difference / (1000 * 60 * 60 * 24)),
+                        hours: Math.floor((difference / (1000 * 60 * 60)) % 24),
+                        minutes: Math.floor((difference / 1000 / 60) % 60),
+                        seconds: Math.floor((difference / 1000) % 60),
+                    };
+                }
+                return timeLeft;
+            };
+
+            const [timeLeft, setTimeLeft] = useState(calculateTimeLeft());
+
+            useEffect(() => {
+                const timer = setInterval(() => {
+                    setTimeLeft(calculateTimeLeft());
+                }, 1000);
+                return () => clearInterval(timer);
+            }, [targetDate]);
+
+            const TimeUnit = ({ value, label }) => (
+                <div className="flex flex-col items-center mx-2 md:mx-4">
+                    <span className="font-hero text-2xl md:text-3xl text-[#2C3E2D]">{value}</span>
+                    <span className="text-[10px] uppercase tracking-widest text-[#8FA290] mt-1">{label}</span>
+                </div>
+            );
+
+            return (
+                <div className="flex justify-center flex-wrap items-center">
+                    <TimeUnit value={timeLeft.days} label="Days" />
+                    <span className="text-2xl text-[#E8D5D5] font-light mt-[-15px]">:</span>
+                    <TimeUnit value={timeLeft.hours} label="Hrs" />
+                    <span className="text-2xl text-[#E8D5D5] font-light mt-[-15px]">:</span>
+                    <TimeUnit value={timeLeft.minutes} label="Mins" />
+                    <span className="text-2xl text-[#E8D5D5] font-light mt-[-15px]">:</span>
+                    <TimeUnit value={timeLeft.seconds} label="Secs" />
+                </div>
+            );
+        };
+
+        /* --- MAIN APP --- */
+        function App() {
+            const [isOpen, setIsOpen] = useState(false);
+            const [isPlaying, setIsPlaying] = useState(false);
+            const audioRef = useRef(null);
+
+            const toggleEnvelope = () => {
+                setIsOpen(true);
+                if (audioRef.current) {
+                    audioRef.current.play().catch(err => console.log("Autoplay blocked", err));
+                }
+            };
+
+            const toggleMusic = () => {
+                if (audioRef.current) {
+                    if (isPlaying) audioRef.current.pause();
+                    else audioRef.current.play();
+                }
+            };
+
+            return (
+                <div className="min-h-screen font-sans bg-[#F9F7F2] text-[#4A4A4A] overflow-x-hidden relative selection:bg-[#8FA290] selection:text-white">
+                    <audio 
+                        ref={audioRef} 
+                        src={MUSIC_URL} 
+                        loop 
+                        onPlay={() => setIsPlaying(true)}
+                        onPause={() => setIsPlaying(false)}
+                    />
+
+                    {/* Music Control */}
+                    {isOpen && (
+                        <button 
+                            onClick={toggleMusic}
+                            className="fixed bottom-6 right-6 z-50 bg-[#8FA290] text-white p-3 rounded-full shadow-lg hover:bg-[#7a8c7b] transition-all duration-300 animate-bounce-slow flex items-center justify-center"
+                        >
+                            <Icon name={isPlaying ? "volume-2" : "volume-x"} size={20} />
+                        </button>
+                    )}
+
+                    {/* SCENE 1: ENVELOPE */}
+                    <div className={`fixed inset-0 z-40 bg-[#F9F7F2] flex flex-col items-center justify-center transition-all duration-1000 ease-in-out ${isOpen ? 'opacity-0 pointer-events-none -translate-y-full' : 'opacity-100'}`}>
+                        <div className="absolute bottom-0 left-0 w-full h-2/3 pointer-events-none opacity-20">
+                            <svg viewBox="0 0 400 600" className="w-full h-full">
+                                <path d="M200,600 Q150,500 220,400 T180,200 T250,50" fill="none" stroke="#8FA290" strokeWidth="2" className="animate-vine" />
+                                <path d="M200,600 Q250,500 180,450 T220,300" fill="none" stroke="#8FA290" strokeWidth="1.5" className="animate-vine" style={{animationDelay: '0.5s'}} />
+                            </svg>
+                        </div>
+                        <div className="relative z-10 text-center px-8 space-y-8 max-w-md">
+                            <p className="font-hero italic text-xl text-[#5E715F] leading-relaxed">
+                                "Love is not just looking at each other,<br/> it's looking in the same direction."
+                            </p>
+                            <div className="flex justify-center mt-8">
+                                <button onClick={toggleEnvelope} className="relative group w-24 h-24 rounded-full bg-[#E8D5D5] shadow-xl flex items-center justify-center transition-transform transform hover:scale-105 active:scale-95 border-4 border-[#F9F7F2] outline outline-2 outline-[#E8D5D5]">
+                                    <div className="absolute inset-2 border border-[#d4baba] rounded-full opacity-50"></div>
+                                    <span className="font-cinzel font-bold text-[#8a6e6e] text-2xl">R&U</span>
+                                    <span className="absolute -bottom-10 text-xs font-body tracking-widest text-[#8FA290] uppercase animate-pulse w-32 left-1/2 -translate-x-1/2">Tap to Open</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* SCENE 2: MAIN CONTENT */}
+                    <main className={`transition-opacity duration-1000 ${isOpen ? 'opacity-100' : 'opacity-0'}`}>
+                        <section className="min-h-screen bg-[#E3EBE4] flex flex-col items-center justify-center text-center p-6 relative overflow-hidden">
+                            <VineDecoration className="absolute top-0 left-0 w-48 h-48 text-[#8FA290] opacity-30 transform -scale-x-100" />
+                            <VineDecoration className="absolute bottom-0 right-0 w-48 h-48 text-[#8FA290] opacity-30 transform rotate-180" />
+
+                            <div className="fade-in-up">
+                                <p className="font-body text-xs tracking-[0.2em] text-[#5E715F] uppercase mb-6">Together with our families</p>
+                                <h1 className="font-hero text-5xl md:text-7xl text-[#2C3E2D] mb-2 leading-tight">
+                                    Rumesh
+                                    <span className="block font-script text-[#C5A8A8] text-4xl md:text-5xl my-2">&</span>
+                                    Udeshi
+                                </h1>
+                                <p className="font-hero italic text-[#5E715F] mt-6 text-lg max-w-xs mx-auto leading-relaxed">
+                                    Invited you to witness the beginning of their forever.
+                                </p>
+                                <div className="flex items-center justify-center my-8">
+                                    <div className="h-[1px] w-12 bg-[#8FA290]"></div>
+                                    <LeafIcon className="mx-3 text-[#8FA290] w-6 h-6" />
+                                    <div className="h-[1px] w-12 bg-[#8FA290]"></div>
+                                </div>
+                                <p className="font-body font-bold text-[#2C3E2D] tracking-widest text-xl uppercase">March 06, 2026</p>
+                                <p className="font-cinzel text-[10px] tracking-[0.3em] text-[#8FA290] mt-12 border-b border-[#8FA290] inline-block pb-1">An Exclusive Invitation</p>
+                            </div>
+                        </section>
+
+                        <section className="py-20 px-6 bg-white text-center relative">
+                            <div className="max-w-lg mx-auto relative z-10">
+                                <h2 className="font-hero text-3xl text-[#2C3E2D] mb-2">The Setting</h2>
+                                <div className="w-16 h-1 bg-[#8FA290] mx-auto mb-8 rounded-full"></div>
+                                <div className="bg-white/80 backdrop-blur-sm p-8 rounded-t-full rounded-b-lg shadow-sm border border-[#F0F0F0]">
+                                    <h3 className="font-script text-4xl text-[#5E715F] mb-4">Sirimali Grand Neridian Hotel</h3>
+                                    <address className="font-body text-[#4A4A4A] not-italic text-sm leading-loose tracking-wide mb-6">
+                                        208/1, Ranmuthugala,<br/>Negombo Road, Narammala
+                                    </address>
+                                    <a href={GOOGLE_MAPS_LINK} target="_blank" className="inline-flex items-center gap-2 text-xs font-bold tracking-widest text-[#8FA290] border border-[#8FA290] px-6 py-3 rounded hover:bg-[#8FA290] hover:text-white transition-colors uppercase">
+                                        <Icon name="map-pin" size={14} /> View Map
+                                    </a>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section className="py-20 px-6 bg-[#E3EBE4] text-center">
+                            <div className="max-w-md mx-auto">
+                                <h2 className="font-hero text-2xl text-[#2C3E2D] mb-8">Program of the Day</h2>
+                                <div className="bg-[#5E715F] text-white p-8 rounded-xl shadow-lg relative overflow-hidden">
+                                    <div className="absolute top-0 right-0 p-4 opacity-10">
+                                        <Icon name="clock" size={100} />
+                                    </div>
+                                    <div className="relative z-10">
+                                        <h3 className="font-cinzel text-sm tracking-widest text-[#E3EBE4] mb-2">The Auspicious Moment</h3>
+                                        <div className="my-6">
+                                            <h4 className="font-hero text-2xl mb-1">Poruwa Ceremony</h4>
+                                            <div className="flex items-center justify-center gap-2 text-[#E8D5D5]">
+                                                <span className="h-[1px] w-8 bg-[#E8D5D5]"></span>
+                                                <Icon name="heart" size={12} className="fill-current" />
+                                                <span className="h-[1px] w-8 bg-[#E8D5D5]"></span>
+                                            </div>
+                                        </div>
+                                        <div className="font-hero text-5xl mb-2">08:51 <span className="text-xl align-top">AM</span></div>
+                                        <p className="font-body italic text-sm text-[#E3EBE4]/80 mt-4">Please be seated by 8:30 AM</p>
+                                    </div>
+                                </div>
+                                <div className="mt-12">
+                                    <CountdownTimer targetDate="2026-03-06T08:51:00" />
+                                </div>
+                            </div>
+                        </section>
+
+                        <section className="py-24 px-6 bg-[#F9F7F2] text-center relative overflow-hidden">
+                            <div className="max-w-lg mx-auto relative z-10">
+                                <h2 className="font-hero text-3xl text-[#2C3E2D] mb-4">Celebrate With Us</h2>
+                                <p className="font-body text-[#5E715F] mb-8 leading-relaxed">
+                                    We have reserved a seat in your honor.<br/>Please let us know if you can join us.
+                                </p>
+                                <a href={`https://wa.me/${RSVP_PHONE}?text=Hi%20Rumesh%20%26%20Udeshi,%20we%20would%20love%20to%20attend%20your%20wedding!`} target="_blank" className="inline-block bg-[#8FA290] text-white font-body text-sm font-bold py-4 px-10 rounded-lg shadow-md hover:bg-[#778a78] hover:shadow-lg transition-all transform hover:-translate-y-1 tracking-widest uppercase">
+                                    KINDLY REPLY BY MARCH 01
+                                </a>
+                                <div className="mt-16 flex flex-col items-center opacity-60">
+                                    <img src={`https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(GOOGLE_MAPS_LINK)}`} alt="QR" className="w-24 h-24 mix-blend-multiply mb-2" />
+                                    <span className="text-[10px] tracking-widest text-[#5E715F] uppercase">Scan for Location</span>
+                                </div>
+                            </div>
+                            <div className="absolute bottom-0 left-0 w-full h-24 pointer-events-none">
+                                <div className="w-[120%] -ml-[10%] h-full bg-[#E3EBE4] rounded-t-[100%] opacity-50"></div>
+                            </div>
+                        </section>
+                    </main>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
